@@ -33,4 +33,5 @@ dependencies {
     implementation(project(":demo-geckoview"))
     implementation(project(":demo-handwriting"))
     implementation(project(":demo-binder"))
+    implementation(project(":demo-screenshot"))
 }

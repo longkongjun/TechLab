@@ -21,7 +21,7 @@ import java.io.File
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
-/** Starts only the bound service and checks outputs as each question becomes available. */
+/** The default probe starts the bound producer service. Other demos opt in by name. */
 class ProducerProbe : Instrumentation() {
     private val args = Bundle()
 
@@ -33,7 +33,11 @@ class ProducerProbe : Instrumentation() {
 
     override fun onStart() {
         try {
-            repeat(args.getString("repeat")?.toInt()?.coerceIn(1, 5) ?: 1) { testBatch() }
+            if (args.getString("probe") == "screenshot") {
+                ScreenshotProbe(this).run(args.getString("repeat")?.toInt() ?: 3)
+            } else {
+                repeat(args.getString("repeat")?.toInt()?.coerceIn(1, 5) ?: 1) { testBatch() }
+            }
             finish(Activity.RESULT_OK, Bundle().apply { putString("stream", "\nPASS\n") })
         } catch (failure: Throwable) {
             finish(Activity.RESULT_CANCELED, Bundle().apply { putString("stream", "\nFAIL: ${failure.stackTraceToString()}") })

@@ -14,4 +14,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "TechLabAndroid"
-include(":app", ":demo-geckoview", ":demo-handwriting", ":demo-binder")
+include(":app", ":demo-geckoview", ":demo-handwriting", ":demo-binder", ":demo-screenshot")

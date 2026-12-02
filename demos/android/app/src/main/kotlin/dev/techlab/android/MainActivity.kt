@@ -9,12 +9,14 @@ import dev.techlab.android.gecko.EXTRA_DEFER_RENDER_INPUT
 import dev.techlab.android.gecko.GeckoDemoActivity
 import dev.techlab.android.gecko.RenderWarmup
 import dev.techlab.android.handwriting.HandwritingActivity
+import dev.techlab.android.screenshot.ScreenshotActivity
 
 class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.openScreenshot.setOnClickListener { startActivity(Intent(this, ScreenshotActivity::class.java)) }
         binding.openBinder.setOnClickListener { startActivity(Intent(this, TransferActivity::class.java)) }
         binding.openHandwriting.setOnClickListener {
             startActivity(Intent(this, HandwritingActivity::class.java))

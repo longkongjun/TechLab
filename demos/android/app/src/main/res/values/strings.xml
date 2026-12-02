@@ -3,4 +3,5 @@
     <string name="open_renderer">GeckoView 题目渲染</string>
     <string name="open_handwriting">手写画板</string>
     <string name="open_binder">Binder 大数据传输</string>
+    <string name="open_screenshot">嵌套滚动截图</string>
 </resources>

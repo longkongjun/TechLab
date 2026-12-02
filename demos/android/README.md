@@ -8,6 +8,7 @@
 | `demo-geckoview` | 题型目录、原生筛选和叠框、两种引擎的实时预览、离屏生产端和 Pages 渲染接入。 |
 | `demo-handwriting` | Kotlin MVI 画板，使用 AndroidX Ink 1.0.0 书写、编辑、保存草稿和导出 PNG。 |
 | `demo-binder` | 在同一 APK 的两个进程间传输已存在或按需生成的字节序列，检查内容、句柄回收，测量首块和整份耗时。 |
+| `demo-screenshot` | 对同向嵌套的两个 ScrollView 做完整长截图，比较像素覆盖、前台滚动和主线程响应。 |
 
 ## 运行
 
@@ -18,6 +19,29 @@
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n dev.techlab.android/.MainActivity
 ```
+
+### 嵌套滚动截图
+
+从首页打开「嵌套滚动截图」，点「运行三组对照」。外层含 12 个前置行、内层视口、10 个后续行和页尾。内层有 7 行，视口高度为前两行之和。页面打开时两层各自停在中段。三组使用同一页面和主线程驱动的移动色条。
+
+| 模式 | 采集行为 |
+| --- | --- |
+| 基线 | 保留色条和帧回调采样，保持当前视口 |
+| 离屏 | 用同宽的独立 View 布局展开内层，在 UI 线程完成一次测量、布局和绘制 |
+| 拼接 | 实际滚动外层与内层，等新画面提交后通过 PixelCopy 读窗口图块，按实际覆盖拼接，结束时恢复两个锚点 |
+
+点「结果与长图」可以查看两种 PNG、每层偏移变化次数、同步采集单段耗时和主线程帧回调间隔。程序在工作线程重新解码 PNG，检查宽高和每根扫描线两侧的编号色带，验证首尾行、顺序和接缝。滚动轨迹记录采集过程中的每次偏移变化。帧回调间隔用于和同设备基线比较，不能单独换算成屏幕实际丢帧数。
+
+自动探针点击同一个运行按钮，默认重复三轮。选定调试设备后执行：
+
+```bash
+./gradlew -PtechlabAbi=arm64-v8a :app:assembleDebug :app:assembleDebugAndroidTest
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell am instrument -w -e probe screenshot -e repeat 3 dev.techlab.android.test/dev.techlab.android.ProducerProbe
+```
+
+ABI 按设备选择。探针输出每轮 report.json 和 PNG 路径，保存在调试包私有目录 `files/nested-capture/`。可用 `adb exec-out run-as dev.techlab.android cat <设备端路径>` 导出。[截图方案](../../research/android-screenshot/README.md) · [API 30 实测与原图](../../research/android-screenshot/evaluation.md)
 
 ### Binder 大数据传输
 

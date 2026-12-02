@@ -26,4 +26,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/open_binder" />
+    <Button
+        android:id="@+id/open_screenshot"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/open_screenshot" />
 </LinearLayout>
